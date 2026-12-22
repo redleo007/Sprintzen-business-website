@@ -3,7 +3,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
 import { toast } from "sonner";
 import { Loader2, Sparkles, Zap } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -64,6 +64,10 @@ function AuthPage() {
     e.preventDefault();
     setBusy(true);
     try {
+      if (!isSupabaseConfigured()) {
+        toast.error("Authentication is unavailable because Supabase is not configured.");
+        return;
+      }
       if (mode === "signup") {
         if (name.trim().length < 2) {
           toast.error("Please enter your full name.");
@@ -102,6 +106,10 @@ function AuthPage() {
   const demoLogin = async () => {
     setBusy(true);
     try {
+      if (!isSupabaseConfigured()) {
+        toast.error("The demo workspace requires Supabase configuration.");
+        return;
+      }
       const demo = await ensureDemoAccount();
       const { error } = await supabase.auth.signInWithPassword({
         email: demo.email,
@@ -119,6 +127,11 @@ function AuthPage() {
 
   const google = async () => {
     setBusy(true);
+    if (!isSupabaseConfigured()) {
+      setBusy(false);
+      toast.error("Google sign-in requires Supabase configuration.");
+      return;
+    }
     const result = await lovable.auth.signInWithOAuth("google", {
       redirect_uri: window.location.origin,
     });
